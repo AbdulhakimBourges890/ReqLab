@@ -45,16 +45,16 @@ class AppTheme {
   static ThemeData build(Brightness b, Color accent) {
     final dark = b == Brightness.dark;
 
-    final bg = dark ? const Color(0xFF0B0F17) : const Color(0xFFF3F5F9);
-    final surface = dark ? const Color(0xFF131925) : const Color(0xFFFFFFFF);
+    final bg = dark ? const Color(0xFF16191B) : const Color(0xFFF6F6F4);
+    final surface = dark ? const Color(0xFF1E2224) : const Color(0xFFFFFFFF);
     final surfaceHigh = dark
-        ? const Color(0xFF1B2332)
-        : const Color(0xFFE9EDF4);
-    final border = dark ? const Color(0xFF263044) : const Color(0xFFDCE2EC);
-    final text = dark ? const Color(0xFFE7EBF3) : const Color(0xFF111827);
-    final muted = dark ? const Color(0xFF8C97AB) : const Color(0xFF62708A);
+        ? const Color(0xFF272C2E)
+        : const Color(0xFFF0F1EF);
+    final border = dark ? const Color(0xFF343B3D) : const Color(0xFFD9DEDA);
+    final text = dark ? const Color(0xFFE7EBF3) : const Color(0xFF1B2522);
+    final muted = dark ? const Color(0xFF8C97AB) : const Color(0xFF626E69);
     final onAccent = accent.computeLuminance() > 0.45
-        ? const Color(0xFF111827)
+        ? const Color(0xFF1B2522)
         : Colors.white;
 
     final scheme = ColorScheme(
@@ -87,7 +87,7 @@ class AppTheme {
     );
 
     final inputBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(5),
       borderSide: BorderSide(color: border),
     );
 
@@ -131,9 +131,9 @@ class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: accent,
           foregroundColor: onAccent,
-          minimumSize: const Size(0, 48),
+          minimumSize: const Size(0, 44),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(5),
           ),
           textStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
@@ -185,7 +185,7 @@ class AppTheme {
         backgroundColor: surfaceHigh,
         contentTextStyle: TextStyle(color: text),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: accent),
     );

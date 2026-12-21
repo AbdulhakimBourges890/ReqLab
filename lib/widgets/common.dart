@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Rounded surface container used instead of the default Card.
+/// A restrained bordered surface for grouped controls.
 class AppCard extends StatelessWidget {
   const AppCard({super.key, required this.child, this.padding});
   final Widget child;
@@ -13,7 +13,7 @@ class AppCard extends StatelessWidget {
       padding: padding ?? const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: cs.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(5),
         border: Border.all(color: cs.outline),
       ),
       child: child,
@@ -21,7 +21,7 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// Small pill-style tab switcher.
+/// Compact underlined tabs for request and response sections.
 class PillTabs extends StatelessWidget {
   const PillTabs({
     super.key,
@@ -37,33 +37,35 @@ class PillTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(12),
+        border: Border(bottom: BorderSide(color: cs.outline)),
       ),
       child: Row(
         children: [
           for (var i = 0; i < labels.length; i++)
             Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onChanged(i),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  padding: const EdgeInsets.symmetric(vertical: 9),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: i == index ? cs.primary : Colors.transparent,
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                  child: Text(
-                    labels[i],
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: i == index ? cs.onPrimary : cs.onSurfaceVariant,
+              child: Semantics(
+                button: true,
+                selected: i == index,
+                child: InkWell(
+                  onTap: () => onChanged(i),
+                  child: Container(
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      border: Border(bottom: BorderSide(
+                        color: i == index ? cs.primary : Colors.transparent,
+                        width: 2,
+                      )),
                     ),
+                    child: Text(labels[i],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: i == index ? FontWeight.w700 : FontWeight.w500,
+                        color: i == index ? cs.onSurface : cs.onSurfaceVariant,
+                      )),
                   ),
                 ),
               ),
