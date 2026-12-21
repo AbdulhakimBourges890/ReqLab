@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../services/settings_controller.dart';
 import '../theme/app_theme.dart';
@@ -96,9 +96,10 @@ class SettingsScreen extends StatelessWidget {
                             ),
                           ),
                           child: i == settings.accentIndex
-                              ? const Icon(
+                              ? Icon(
                                   Icons.check,
-                                  color: Colors.white,
+                                  color: ThemeData.estimateBrightnessForColor(accentOptions[i].color) == Brightness.dark
+                                      ? Colors.white : Colors.black,
                                   size: 22,
                                 )
                               : null,

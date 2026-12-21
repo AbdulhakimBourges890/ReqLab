@@ -1,10 +1,10 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../widgets/common.dart';
 
-const kGithubUrl = 'https://github.com/AbdulhakimbBourges890/ReqLab';
+const kGithubUrl = 'https://github.com/AbdulhakimBourges890/ReqLab';
 
 const kGithubProfileUrl = 'https://github.com/AbdulhakimBourges890/';
 

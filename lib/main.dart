@@ -1,9 +1,10 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import 'screens/about_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/tester_screen.dart';
 import 'services/settings_controller.dart';
+import 'services/history_service.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -11,6 +12,13 @@ Future<void> main() async {
 
   final settings = SettingsController();
   await settings.load();
+  // Scrub legacy history on startup. A corrupt store is left intact and the
+  // history screen offers an explicit recovery action.
+  try {
+    await HistoryService.getAll();
+  } catch (_) {
+    // Do not prevent the rest of the application from starting.
+  }
 
   runApp(ReqLabApp(settings: settings));
 }
@@ -28,10 +36,10 @@ class ReqLabApp extends StatelessWidget {
         title: 'ReqLab',
         debugShowCheckedModeBanner: false,
         themeMode:
-            ThemeMode.values.byName(settings.themeMode.name) as ThemeMode?,
-        theme: AppTheme.build(Brightness.light, settings.accent) as ThemeData?,
+            settings.themeMode,
+        theme: AppTheme.build(Brightness.light, settings.accent),
         darkTheme:
-            AppTheme.build(Brightness.dark, settings.accent) as ThemeData?,
+            AppTheme.build(Brightness.dark, settings.accent),
         home: Shell(settings: settings),
       ),
     );

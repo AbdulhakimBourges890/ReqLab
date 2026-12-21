@@ -1,9 +1,10 @@
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../services/history_service.dart';
 import '../widgets/common.dart';
+import '../theme/app_theme.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -15,6 +16,7 @@ class HistoryScreen extends StatefulWidget {
 class _HistoryScreenState extends State<HistoryScreen> {
   List<HistoryEntry> _entries = [];
   bool _loading = true;
+  bool _loadFailed = false;
 
   @override
   void initState() {
@@ -23,14 +25,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Future<void> _load() async {
-    final entries = await HistoryService.getAll();
-
-    if (!mounted) return;
-
-    setState(() {
-      _entries = entries;
-      _loading = false;
-    });
+    try {
+      final entries = await HistoryService.getAll();
+      if (!mounted) return;
+      setState(() { _entries = entries; _loading = false; _loadFailed = false; });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() { _loading = false; _loadFailed = true; });
+    }
   }
 
   String _date(DateTime date) {
@@ -40,25 +42,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
         '${two(date.hour)}:${two(date.minute)}';
   }
 
-  Color _methodColor(String method) {
-    switch (method) {
-      case 'GET':
-        return Colors.green;
-      case 'POST':
-        return Colors.blue;
-      case 'PUT':
-        return Colors.orange;
-      case 'PATCH':
-        return Colors.purple;
-      case 'DELETE':
-        return Colors.red;
-      default:
-        return Colors.grey;
-    }
-  }
-
   Future<void> _clearHistory() async {
-    if (_entries.isEmpty) return;
+    if (_entries.isEmpty && !_loadFailed) return;
 
     final confirm = await showDialog<bool>(
       context: context,
@@ -79,8 +64,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
 
     if (confirm == true) {
-      await HistoryService.clear();
-      await _load();
+      try {
+        await HistoryService.clear();
+        await _load();
+      } catch (_) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not clear history')));
+      }
     }
   }
 
@@ -106,13 +96,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
         actions: [
           IconButton(
             tooltip: 'Clear history',
-            onPressed: _entries.isEmpty ? null : _clearHistory,
+            onPressed: _entries.isEmpty && !_loadFailed ? null : _clearHistory,
             icon: const Icon(Icons.delete_sweep_outlined),
           ),
         ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
+          : _loadFailed
+          ? const Center(child: Text('Unable to read history. Clear it to start again.'))
           : _entries.isEmpty
           ? Center(
               child: Column(
@@ -159,8 +151,27 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         child: Icon(Icons.delete_outline, color: cs.onError),
                       ),
                       onDismissed: (_) async {
-                        await HistoryService.delete(entry.id);
-                        await _load();
+                        setState(() => _entries.removeWhere((e) => e.id == entry.id));
+                        try {
+                          await HistoryService.delete(entry.id);
+                          if (!mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            content: const Text('History entry deleted'),
+                            action: SnackBarAction(label: 'Undo', onPressed: () async {
+                              try {
+                                await HistoryService.restore(entry);
+                                await _load();
+                              } catch (_) {
+                                if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Could not restore history entry')));
+                              }
+                            }),
+                          ));
+                        } catch (_) {
+                          await _load();
+                          if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Could not delete history entry')));
+                        }
                       },
                       child: AppCard(
                         child: InkWell(
@@ -174,14 +185,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                   vertical: 7,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: _methodColor(entry.method)
+                                  color: Semantic.method(entry.method)
                                       .withValues(alpha: 0.13),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
                                   entry.method,
                                   style: TextStyle(
-                                    color: _methodColor(entry.method),
+                                    color: Semantic.method(entry.method),
                                     fontWeight: FontWeight.w800,
                                     fontSize: 11,
                                   ),
@@ -384,22 +395,22 @@ class HistoryDetailScreen extends StatelessWidget {
           _DetailSection(title: 'Query Parameters', value: _json(entry.params)),
 
           _DetailSection(
-            title: 'Request Headers',
+            title: 'Request Headers (not saved)',
             value: _json(entry.requestHeaders),
           ),
 
           _DetailSection(
-            title: 'Request Body',
+            title: 'Request Body (not saved)',
             value: entry.requestBody ?? '(No request body)',
           ),
 
           _DetailSection(
-            title: 'Response Headers',
+            title: 'Response Headers (not saved)',
             value: _json(entry.responseHeaders),
           ),
 
           _DetailSection(
-            title: 'Response Body',
+            title: 'Response Body (not saved)',
             value: entry.responseBody.isEmpty
                 ? '(Empty response body)'
                 : entry.responseBody,
