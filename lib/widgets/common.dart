@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 /// Rounded surface container used instead of the default Card.
 class AppCard extends StatelessWidget {
@@ -78,6 +78,10 @@ class KvRow {
   final key = TextEditingController();
   final value = TextEditingController();
   bool enabled = true;
+  void dispose() {
+    key.dispose();
+    value.dispose();
+  }
 }
 
 /// Editable key/value list (query params, headers).
@@ -132,7 +136,8 @@ class _KvEditorState extends State<KvEditor> {
                       rows[0].key.clear();
                       rows[0].value.clear();
                     } else {
-                      rows.removeAt(i);
+                      final removed = rows.removeAt(i);
+                      WidgetsBinding.instance.addPostFrameCallback((_) => removed.dispose());
                     }
                   }),
                 ),

@@ -28,7 +28,7 @@ Designed with simplicity and usability in mind, ReqLab helps developers test and
 - **Custom Headers** — Configure request headers.
 - **Request Body** — Send data with requests.
 - **Response Viewer** — Inspect server responses and response details.
-- **Request History** — Access previously executed requests.
+- **Request History** — Review the latest 100 requests as limited metadata.
 - **Local Storage** — Keep application settings and request history locally.
 - **Theme Customization** — Switch between light, dark, and system themes.
 - **Custom Appearance** — Personalize the application's accent color.
@@ -57,8 +57,8 @@ Screenshots will be added soon.
 
 Before running ReqLab locally, make sure you have:
 
-- Flutter SDK installed.
-- Dart SDK installed.
+- Flutter 3.47 or newer (including its bundled Dart 3.14 SDK).
+- The Dart SDK bundled with Flutter.
 - Android Studio or another compatible development environment.
 
 ### Installation
@@ -86,6 +86,36 @@ flutter pub get
 ```bash
 flutter run
 ```
+
+### Privacy, networking and signing
+
+History stores only the method, server origin, timestamp, status, duration and
+response size (and a generic failure marker), up to 100 entries. Paths, query
+parameters, headers and bodies are not saved. Origins can themselves be
+sensitive; history and settings are not encrypted. On startup legacy history is
+rewritten without its previously stored payloads and paths. If migration fails,
+the original data is retained; clear history explicitly to recover. Uninstalling
+the app or clearing its data removes local history.
+
+Android permits cleartext HTTP to support local and LAN APIs. HTTP traffic is
+unencrypted and can be observed or modified on the network; use HTTPS for
+sensitive requests. Requests time out after 30 seconds, and responses are limited
+to 5 MiB. The response is available in the current session but not in history.
+
+Debug builds need no signing setup. A release build without `android/key.properties`
+is unsigned and cannot be installed or published as a signed release. Supply your
+own signing configuration for distribution; never commit keys or passwords.
+
+### Verification
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+```
+
+The `screens`, `services`, `theme`, and `widgets` directories separate the UI,
+network/persistence logic, styling, and shared controls respectively.
 
 ## Project Structure
 
@@ -127,7 +157,7 @@ GitHub: [@AbdulhakimBourges890](https://github.com/AbdulhakimBourges890)
 
 ## License
 
-Please check the repository for licensing information.
+No license has been specified. Contact the repository owner before using or redistributing this code.
 
 ---
 

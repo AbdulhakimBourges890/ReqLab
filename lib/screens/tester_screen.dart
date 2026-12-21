@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'history_screen.dart';
@@ -38,6 +38,7 @@ class _TesterScreenState extends State<TesterScreen> {
   };
 
   Future<void> _send() async {
+    if (_loading) return;
     if (_url.text.trim().isEmpty) {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Enter a URL first')));
@@ -73,7 +74,11 @@ class _TesterScreenState extends State<TesterScreen> {
         result: r,
       );
     } catch (e) {
-      debugPrint('History save error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save history. Existing history was not overwritten.')),
+        );
+      }
     }
 
     if (!mounted) return;
@@ -85,33 +90,32 @@ class _TesterScreenState extends State<TesterScreen> {
     });
 
     if (r.failed) {
-      await _showRequestError(r.error!);
+      await _showRequestError(r.errorKind);
     }
   }
 
-  Future<void> _showRequestError(String error) async {
-    final e = error.toLowerCase();
+  Future<void> _showRequestError(ApiErrorKind? kind) async {
 
     String title;
     String message;
     IconData icon;
 
-    if (e.contains('socketexception') ||
-        e.contains('failed host lookup') ||
-        e.contains('connection refused') ||
-        e.contains('network is unreachable') ||
-        e.contains('connection reset')) {
+    if (kind == ApiErrorKind.connection) {
       title = 'Connection Problem';
       message = 'Unable to connect to the server. Please check your internet connection and try again.';
       icon = Icons.wifi_off_rounded;
-    } else if (e.contains('timeout')) {
+    } else if (kind == ApiErrorKind.timeout) {
       title = 'Request Timed Out';
       message = 'The server took too long to respond. Please check your connection and try again.';
       icon = Icons.timer_off_outlined;
-    } else if (e.contains('formatexception') || e.contains('invalid uri')) {
+    } else if (kind == ApiErrorKind.invalidUrl) {
       title = 'Invalid URL';
       message = 'The URL is invalid. Please check the address and try again.';
       icon = Icons.link_off_rounded;
+    } else if (kind == ApiErrorKind.responseTooLarge) {
+      title = 'Response Too Large';
+      message = 'The response exceeded the 5 MiB limit.';
+      icon = Icons.error_outline_rounded;
     } else {
       title = 'Request Failed';
       message = 'Something went wrong while processing your request. Please check your request settings and try again.';
@@ -144,6 +148,7 @@ class _TesterScreenState extends State<TesterScreen> {
   void dispose() {
     _url.dispose();
     _body.dispose();
+    for (final row in [..._params, ..._headers]) { row.dispose(); }
     super.dispose();
   }
 
@@ -153,7 +158,6 @@ class _TesterScreenState extends State<TesterScreen> {
     final tabs = _hasBody
         ? ['Params', 'Headers', 'Body']
         : ['Params', 'Headers'];
-    if (_reqTab >= tabs.length) _reqTab = 0;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
@@ -224,7 +228,10 @@ class _TesterScreenState extends State<TesterScreen> {
                               ),
                             ),
                         ],
-                        onChanged: (v) => setState(() => _method = v!),
+                        onChanged: (v) => setState(() {
+                          _method = v!;
+                          if (_method == 'GET' && _reqTab == 2) _reqTab = 0;
+                        }),
                       ),
                     ),
                   ),
