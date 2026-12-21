@@ -160,172 +160,127 @@ class _TesterScreenState extends State<TesterScreen> {
         : ['Params', 'Headers'];
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: cs.primary,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(Icons.bolt, color: cs.onPrimary, size: 22),
-            ),
+            Container(width: 3, height: 32, color: cs.primary),
             const SizedBox(width: 10),
-            const Text(
-              'ReqLab',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('ReqLab', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.4)),
+                  Text('HTTP CLIENT', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: 1.2)),
+                ],
+              ),
             ),
-            const Spacer(),
             IconButton(
               tooltip: 'Request History',
-              icon: const Icon(Icons.history_rounded),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const HistoryScreen()),
-                );
-              },
+              icon: const Icon(Icons.history, size: 21),
+              onPressed: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const HistoryScreen())),
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 28),
+        _sectionLabel('REQUEST', cs),
+        const SizedBox(height: 10),
+        LayoutBuilder(builder: (context, constraints) {
+          final method = Container(
+            height: 46,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              color: cs.surface,
+              border: Border.all(color: cs.outline),
+              borderRadius: BorderRadius.circular(5),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: _method,
+                dropdownColor: cs.surface,
+                borderRadius: BorderRadius.circular(5),
+                icon: Icon(Icons.expand_more, color: cs.onSurfaceVariant, size: 18),
+                items: [for (final m in _methods)
+                  DropdownMenuItem(value: m, child: Text(m,
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800,
+                      color: Semantic.method(m))))],
+                onChanged: (v) => setState(() {
+                  _method = v!;
+                  if (_method == 'GET' && _reqTab == 2) _reqTab = 0;
+                }),
+              ),
+            ),
+          );
+          final url = TextField(
+            controller: _url,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            onSubmitted: (_) => _send(),
+            style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+            decoration: const InputDecoration(
+              hintText: 'https://api.example.com',
+            ),
+          );
+          final send = FilledButton(
+            onPressed: _loading ? null : _send,
+            child: _loading
+              ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(
+                  strokeWidth: 2, color: cs.onPrimary))
+              : const Text('Send'),
+          );
+          final requestFields = Row(children: [method, const SizedBox(width: 8), Expanded(child: url)]);
+          if (constraints.maxWidth < 370) {
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              requestFields,
+              const SizedBox(height: 8),
+              send,
+            ]);
+          }
+          return Row(children: [Expanded(child: requestFields), const SizedBox(width: 8), send]);
+        }),
+        const SizedBox(height: 20),
         AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    height: 48,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    decoration: BoxDecoration(
-                      color: cs.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: cs.outline),
-                    ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: _method,
-                        dropdownColor: cs.surfaceContainerHigh,
-                        borderRadius: BorderRadius.circular(12),
-                        icon: Icon(
-                          Icons.expand_more,
-                          color: cs.onSurfaceVariant,
-                        ),
-                        items: [
-                          for (final m in _methods)
-                            DropdownMenuItem(
-                              value: m,
-                              child: Text(
-                                m,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  color: Semantic.method(m),
-                                ),
-                              ),
-                            ),
-                        ],
-                        onChanged: (v) => setState(() {
-                          _method = v!;
-                          if (_method == 'GET' && _reqTab == 2) _reqTab = 0;
-                        }),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: _url,
-                      keyboardType: TextInputType.url,
-                      autocorrect: false,
-                      onSubmitted: (_) => _send(),
-                      decoration: const InputDecoration(
-                        hintText: 'https://api.example.com/users',
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _loading ? null : _send,
-                  icon: _loading
-                      ? SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: cs.primary,
-                          ),
-                        )
-                      : const Icon(Icons.send_rounded, size: 18),
-                  label: Text(_loading ? 'Sending...' : 'Send'),
-                ),
-              ),
-            ],
-          ),
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            PillTabs(labels: tabs, index: _reqTab,
+              onChanged: (i) => setState(() => _reqTab = i)),
+            const SizedBox(height: 14),
+            if (_reqTab == 0)
+              KvEditor(rows: _params, keyHint: 'Parameter', valueHint: 'Value')
+            else if (_reqTab == 1)
+              KvEditor(rows: _headers, keyHint: 'Header', valueHint: 'Value')
+            else
+              TextField(controller: _body, maxLines: 8, minLines: 5, autocorrect: false,
+                style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+                decoration: const InputDecoration(hintText: '{\n  "name": "value"\n}')),
+          ]),
         ),
-        const SizedBox(height: 12),
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              PillTabs(
-                labels: tabs,
-                index: _reqTab,
-                onChanged: (i) => setState(() => _reqTab = i),
-              ),
-              const SizedBox(height: 12),
-              if (_reqTab == 0)
-                KvEditor(rows: _params, keyHint: 'Param', valueHint: 'Value')
-              else if (_reqTab == 1)
-                KvEditor(rows: _headers, keyHint: 'Header', valueHint: 'Value')
-              else
-                TextField(
-                  controller: _body,
-                  maxLines: 8,
-                  minLines: 5,
-                  autocorrect: false,
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
-                  decoration: const InputDecoration(
-                    hintText: '{\n  "name": "value"\n}',
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 26),
+        _sectionLabel('RESPONSE', cs),
+        const SizedBox(height: 10),
         _buildResponse(cs),
       ],
     );
   }
 
+  Widget _sectionLabel(String label, ColorScheme cs) => Text(label,
+    style: TextStyle(color: cs.onSurfaceVariant, fontSize: 10,
+      fontWeight: FontWeight.w700, letterSpacing: 1.2));
+
   Widget _buildResponse(ColorScheme cs) {
     final r = _result;
     if (r == null) {
       return AppCard(
-        padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
-        child: Center(
-          child: Column(
-            children: [
-              Icon(
-                Icons.rocket_launch_outlined,
-                size: 36,
-                color: cs.onSurfaceVariant,
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'Send a request to see the response',
-                style: TextStyle(color: cs.onSurfaceVariant),
-              ),
-            ],
-          ),
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('No response yet', style: TextStyle(
+            color: cs.onSurface, fontSize: 13, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Text('Send a request to see the response',
+            style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12)),
+        ]),
       );
     }
 
@@ -367,14 +322,14 @@ class _TesterScreenState extends State<TesterScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               _Badge('${r.status} ${r.reason ?? ''}'.trim(), color),
-              const SizedBox(width: 8),
               _Badge('${r.time.inMilliseconds} ms', cs.onSurfaceVariant),
-              const SizedBox(width: 8),
               _Badge(_size(r.size), cs.onSurfaceVariant),
-              const Spacer(),
               IconButton(
                 tooltip: 'Copy response body',
                 icon: const Icon(Icons.copy_rounded, size: 18),
@@ -403,7 +358,7 @@ class _TesterScreenState extends State<TesterScreen> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: cs.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(4),
             ),
             child: SingleChildScrollView(
               child: SelectableText(
@@ -436,7 +391,7 @@ class _Badge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(3),
       ),
       child: Text(
         text,
